@@ -51,11 +51,12 @@ own `--check`). Exit 0 means the real run would proceed.
 | Port | Service          | Port | Service    |
 |------|------------------|------|------------|
 | 8701 | NewsFeeder       | 8705 | Screener   |
-| 8702 | local hub (priv) | 8706 | Desk       |
+| 8702 | EventHub notify  | 8706 | Desk       |
+| 8714 | local hub (priv) |      |            |
 | 8703 | DataFeeder       | 8707 | Registrar  |
 | 8704 | EventHub         | 8708 | Predictor  |
 
-`localhub` (8702) is the private EventHub instance in this single-host
+`localhub` (8714) is the private EventHub instance in this single-host
 range; `eventhub` (8704) is the hub. Both come from the EventHub venv.
 
 ## Supervisor

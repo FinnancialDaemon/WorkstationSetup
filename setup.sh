@@ -13,8 +13,9 @@ FINN_HOME="${FINN_HOME:-$HOME/.finn}"
 LOCAL_BIN="$HOME/.local/bin"
 OPERATOR_DEST="${FINN_OPERATOR_DEST:-$FINN_HOME/operator}"
 RENDER="$REPO_ROOT/Analysts/deploy/render_operator.sh"
+RENDER_OPENCODE="$REPO_ROOT/Analysts/deploy/render_operator_opencode.sh"
 PG_REF="InfraSetup @ origin/postgres-timescaledb-setup"
-PORTS=(8701 8702 8703 8704 8705 8706 8707 8708)
+PORTS=(8701 8702 8703 8704 8705 8706 8707 8708 8714)
 CHECK=0
 
 case "${1:-}" in
@@ -96,7 +97,7 @@ write_config() {
   "mode": "L",
   "bases": {
     "newsfeeder": "http://127.0.0.1:8701",
-    "localhub": "http://127.0.0.1:8702",
+    "localhub": "http://127.0.0.1:8714",
     "datafeeder": "http://127.0.0.1:8703",
     "eventhub": "http://127.0.0.1:8704",
     "screener": "http://127.0.0.1:8705",
@@ -137,6 +138,18 @@ render_operator() {
   fi
 }
 
+render_operator_opencode() {
+  [ -x "$RENDER_OPENCODE" ] || die "render_operator_opencode.sh not found: $RENDER_OPENCODE"
+  local finn_bin="$LOCAL_BIN/finn"
+  if [ "$CHECK" -eq 1 ]; then
+    log "would render OpenCode Operator workspace: $OPERATOR_DEST"
+    "$RENDER_OPENCODE" "$OPERATOR_DEST" "$finn_bin" "$FINN_HOME" --check
+  else
+    "$RENDER_OPENCODE" "$OPERATOR_DEST" "$finn_bin" "$FINN_HOME"
+    log "rendered OpenCode Operator workspace: $OPERATOR_DEST"
+  fi
+}
+
 preflight_id
 preflight_python3
 preflight_ports
@@ -145,6 +158,7 @@ link_clis
 write_config
 reference_postgres
 render_operator
+render_operator_opencode
 
 if [ "$CHECK" -eq 1 ]; then
   log "check OK: all preflight passed; nothing was written"

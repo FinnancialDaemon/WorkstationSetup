@@ -37,7 +37,7 @@ pick_bin() { # pick_bin NAME -> absolute CLI path (local bin, then venv)
 
 args_for() { # args_for NAME -> daemon args before the `run` subcommand
   case "$1" in
-    localhub)   echo "--instance local --port 8702" ;;
+    localhub)   echo "--instance local --port 8714" ;;
     eventhub)   echo "--port 8704" ;;
     newsfeeder) echo "--port 8701" ;;
     datafeeder) echo "--port 8703" ;;
