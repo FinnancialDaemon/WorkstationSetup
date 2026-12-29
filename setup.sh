@@ -150,6 +150,30 @@ render_operator_opencode() {
   fi
 }
 
+install_operator_launcher() {
+  local launcher="$LOCAL_BIN/operator"
+  if [ "$CHECK" -eq 1 ]; then
+    log "would install operator launcher: $launcher"
+    return 0
+  fi
+  mkdir -p "$LOCAL_BIN"
+  cat > "$launcher" <<EOF
+#!/usr/bin/env bash
+# operator — launch the OpenCode Operator workspace with the finn env.
+export PATH="\$HOME/.local/bin:\$PATH"
+export FINN_HOME="$FINN_HOME"
+export FINN_AGENT_ROLE=operator
+export FINN_AGENT_HOST=opencode
+export ANALYSTS_WAKE_PROFILE=operator
+export FINN_SESSION="opencode-\$(date +%Y%m%dT%H%M%S)-\$\$"
+export DATAFEEDER_HOME="\${DATAFEEDER_HOME:-$HOME/.datafeeder}"
+cd "$OPERATOR_DEST"
+exec opencode "\$@"
+EOF
+  chmod 755 "$launcher"
+  log "installed operator launcher: $launcher"
+}
+
 preflight_id
 preflight_python3
 preflight_ports
@@ -159,6 +183,7 @@ write_config
 reference_postgres
 render_operator
 render_operator_opencode
+install_operator_launcher
 
 if [ "$CHECK" -eq 1 ]; then
   log "check OK: all preflight passed; nothing was written"
