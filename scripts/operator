@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# operator — launch the OpenCode Operator workspace with the finn env.
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+export FINN_HOME="${FINN_HOME:-$HOME/.finn}"
+export FINN_AGENT_ROLE=operator
+export FINN_AGENT_HOST=opencode
+export ANALYSTS_WAKE_PROFILE=operator
+export FINN_SESSION="${FINN_SESSION:-opencode-$(date +%Y%m%dT%H%M%S)-$$}"
+export DATAFEEDER_HOME="${DATAFEEDER_HOME:-$HOME/.datafeeder}"
+
+OPERATOR_DIR="${FINN_OPERATOR_DEST:-$FINN_HOME/operator}"
+if [ ! -d "$OPERATOR_DIR" ]; then
+  echo "operator: workspace directory not found: $OPERATOR_DIR" >&2
+  echo "Set FINN_OPERATOR_DEST to an existing operator workspace, or render one with:" >&2
+  echo "  Analysts/deploy/render_operator_opencode.sh" >&2
+  exit 1
+fi
+
+if ! command -v opencode >/dev/null 2>&1; then
+  echo "operator: 'opencode' not found on PATH ($PATH)" >&2
+  exit 1
+fi
+
+cd "$OPERATOR_DIR"
+exec opencode "$@"
